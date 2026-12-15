@@ -1,0 +1,758 @@
+```html
+<!DOCTYPE html>
+<html lang="kk" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Орыс тілі — Интерактивті Тест Платформасы (236 сұрақ)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 9999px;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:active {
+            transform: scale(0.99);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Орыс тілі Тест</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">236 сұрақтық толық база</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Shuffle Options Toggle -->
+                <button id="shuffleToggleBtn" onclick="toggleShuffle()" title="Жауаптарды араластыру" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-700/50 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="shuffle" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                    <span class="hidden md:inline" id="shuffleStatusText">Араластыру: ҚОСУЛЫ</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Дыбысты қосу/өшіру" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-700/50 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 text-slate-700 dark:text-slate-200"></i>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" title="Тақырыпты ауыстыру" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-700/50 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i id="themeIcon" data-lucide="moon" class="w-4 h-4 text-slate-700 dark:text-slate-200"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- VIEW 1: HOME / DASHBOARD -->
+        <div id="homeView" class="space-y-8 animate-fade-in">
+            <!-- Hero Stats & Mode Selection -->
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Дайындық және бақылау жүйесі
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Орыс тілі пәнінен емтиханға дайындық</h2>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                            Барлық 236 тест сұрағы 50 сұрақтан тұратын 5 бөлімге бөлінген. Өзіңізге ыңғайлы режимді таңдап, біліміңізді шыңдаңыз.
+                        </p>
+                    </div>
+
+                    <!-- Global Progress Card -->
+                    <div class="bg-slate-50 dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 min-w-[260px]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Жалпы прогресс</span>
+                            <span id="totalMasteredText" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">0 / 236</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
+                            <div id="totalProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                            <span>Қателер қоры: <strong id="mistakesCountBadge" class="text-rose-500">0</strong></span>
+                            <button onclick="resetAllProgress()" class="text-slate-400 hover:text-rose-500 underline transition">Тазарту</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode Selector Tabs -->
+                <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700/80">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Тест тапсыру режимін таңдаңыз:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button id="modeStudyBtn" onclick="selectMode('study')" class="p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20 text-left transition flex items-start gap-4">
+                            <div class="p-3 rounded-xl bg-indigo-600 text-white shrink-0">
+                                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base flex items-center gap-2">
+                                    Оқу / Жаттығу режимі
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white">Ұсынылады</span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                                    Жауапты басқан бойда дұрыс/қате екенін көрсетеді және қысқаша грамматикалық түсіндірме береді.
+                                </p>
+                            </div>
+                        </button>
+
+                        <button id="modeExamBtn" onclick="selectMode('exam')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition flex items-start gap-4">
+                            <div class="p-3 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0" id="examModeIconBox">
+                                <i data-lucide="timer" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base">Емтихан режимі</div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                                    Таймер қосылады (50 минут). Нәтиже мен қателер талдауы тек тест соңында көрсетіледі.
+                                </p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Modes: Random 50 & Mistakes Review -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="startSpecialTest('random')" class="group bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-3xl p-6 text-left shadow-lg shadow-indigo-500/20 transition flex items-center justify-between">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-medium">
+                            <i data-lucide="dices" class="w-3.5 h-3.5"></i> Нағыз сынақ
+                        </div>
+                        <h3 class="text-xl font-bold">Кездейсоқ 50 сұрақ</h3>
+                        <p class="text-indigo-100 text-xs sm:text-sm">Барлық 236 сұрақтың ішінен кездейсоқ таңдалған 50 сұрақ</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition shrink-0">
+                        <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                    </div>
+                </button>
+
+                <button id="mistakesCardBtn" onclick="startSpecialTest('mistakes')" class="group bg-white dark:bg-slate-800 hover:border-rose-400 border-2 border-slate-200 dark:border-slate-700 rounded-3xl p-6 text-left transition flex items-center justify-between">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 text-xs font-medium">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Қайталау
+                        </div>
+                        <h3 class="text-xl font-bold">Қатемен жұмыс (<span id="mistakesCountTitle">0</span>)</h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm">Бұрын қате жауап берілген сұрақтарды қайта тапсыру</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-110 transition shrink-0">
+                        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 5 Sections Grid -->
+            <div>
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i> Бөлімдер бойынша тесттер (50 сұрақтан)
+                </h3>
+                <div id="sectionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Sections rendered via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: QUIZ INTERFACE -->
+        <div id="quizView" class="hidden space-y-6 animate-fade-in">
+            <!-- Top Quiz Bar -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="confirmExitQuiz()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-sm font-medium">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Шығу
+                    </button>
+                    <div class="h-5 w-px bg-slate-200 dark:bg-slate-700"></div>
+                    <div>
+                        <h2 id="quizTitle" class="font-bold text-sm sm:text-base">Бөлім 1</h2>
+                        <span id="quizModeBadge" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">Оқу режимі</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <!-- Timer (Visible in Exam Mode) -->
+                    <div id="timerBox" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-mono font-bold text-sm border border-amber-200 dark:border-amber-800">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span id="timerDisplay">50:00</span>
+                    </div>
+
+                    <!-- Score Counter (Visible in Study Mode) -->
+                    <div id="liveScoreBox" class="flex items-center gap-3 text-xs sm:text-sm font-semibold">
+                        <span class="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span id="liveCorrect">0</span>
+                        </span>
+                        <span class="text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i> <span id="liveWrong">0</span>
+                        </span>
+                    </div>
+
+                    <button onclick="finishQuiz()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                        Аяқтау
+                    </button>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 2%"></div>
+                </div>
+            </div>
+
+            <!-- Main Quiz Grid: Question Card + Navigation Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Question Area (8 cols) -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
+                                Сұрақ <span id="currentQNum">1</span> / <span id="totalQNum">50</span>
+                            </span>
+                            <span id="originalQId" class="text-xs text-slate-400">Базадағы №1</span>
+                        </div>
+
+                        <!-- Question Text (Russian) -->
+                        <h3 id="questionText" class="text-lg sm:text-xl font-bold leading-relaxed mb-6 text-slate-900 dark:text-white">
+                            Сұрақ жүктелуде...
+                        </h3>
+
+                        <!-- Options List -->
+                        <div id="optionsContainer" class="space-y-3">
+                            <!-- Options rendered via JS -->
+                        </div>
+
+                        <!-- Explanation Box (Study Mode) -->
+                        <div id="explanationBox" class="hidden mt-6 p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800/60 text-sm">
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <div class="font-bold text-indigo-900 dark:text-indigo-200 mb-1">Грамматикалық түсіндірме:</div>
+                                    <p id="explanationText" class="text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prev / Next Buttons -->
+                    <div class="flex items-center justify-between gap-4">
+                        <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center gap-2 transition disabled:opacity-40">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i> Алдыңғы
+                        </button>
+                        <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center gap-2 shadow-md shadow-indigo-500/20 transition">
+                            Келесі <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Matrix (4 cols) -->
+                <div class="lg:col-span-4 bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="grid" class="w-4 h-4 text-indigo-600"></i> Сұрақтар картасы
+                        </h4>
+                        <span id="answeredCountText" class="text-xs text-slate-500">0 / 50</span>
+                    </div>
+                    <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[360px] overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Grid buttons rendered via JS -->
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap gap-3 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Дұрыс</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Қате</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Белгіленген</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: RESULTS SCREEN -->
+        <div id="resultsView" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200 dark:border-slate-700 text-center max-w-3xl mx-auto">
+                <div id="resultBadgeIcon" class="w-20 h-20 rounded-3xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="trophy" class="w-10 h-10"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Тест аяқталды!</h2>
+                <p id="resultSubtitle" class="text-slate-500 dark:text-slate-400 mb-6">Сіздің нәтижеңіз төмендегідей:</p>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-lg mx-auto mb-8">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">
+                        <div id="resScore" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0/50</div>
+                        <div class="text-xs text-slate-500 mt-1">Ұпай саны</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">
+                        <div id="resPercent" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</div>
+                        <div class="text-xs text-slate-500 mt-1">Дұрыстық</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">
+                        <div id="resMistakes" class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Қателер</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="goHome()" class="px-6 py-3 rounded-2xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 font-semibold text-sm transition">
+                        Басты бетке оралу
+                    </button>
+                    <button onclick="retryCurrentQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition">
+                        Қайта тапсыру
+                    </button>
+                    <button id="retryMistakesFromResBtn" onclick="startSpecialTest('mistakes')" class="hidden px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-500/20 transition">
+                        Қателермен жұмыс
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detailed Review of Answers -->
+            <div class="max-w-3xl mx-auto space-y-4">
+                <h3 class="text-lg font-bold px-2">Жауаптарды талдау:</h3>
+                <div id="reviewContainer" class="space-y-3">
+                    <!-- Detailed items rendered via JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Custom Modal / Toast Notification -->
+    <div id="toastModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in">
+            <h3 id="modalTitle" class="text-lg font-bold mb-2">Хабарлама</h3>
+            <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 mb-6"></p>
+            <div class="flex justify-end gap-3" id="modalActions">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Түсінікті</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // БАРЛЫҚ 236 ТЕСТ СҰРАҒЫ (Түпнұсқа мәтін + дұрыс жауап индексі + түсіндірме)
+        // ============================================================================
+        const ALL_QUESTIONS = [
+            // --- БӨЛІМ 1: 1 - 50 ---
+            { id: 1, q: "О каком языке говорил А.Н.Толстой: «Русский язык должен стать мировым языком. Настанет время (и оно не за горами) – русский язык начнут изучать по всем меридианам земного шара» (1934 г.)? Выберите подходящий ответ:", o: ["о русском языке", "об иностранном языке", "о языке программирования", "об исчезающем языке", "о мировом языке"], a: 0, e: "В цитате прямо указано: «Русский язык должен стать мировым языком» (Предложный падеж: о чём? — о русском языке)." },
+            { id: 2, q: "Выберите подходящий вариант: Русский язык является …", o: ["распространенным языком в мире", "самым редким языком в мире", "бесписьменным языком", "исчезающим языком", "языком программирования"], a: 0, e: "Русский язык является одним из наиболее распространённых языков в мире (Творительный падеж после глагола «является»)." },
+            { id: 3, q: "Выберите подходящий вариант: Русский язык – это родной язык … народа.", o: ["русских", "русском", "русской", "русский", "русского"], a: 4, e: "Согласование в Родительном падеже мужского рода: народа (какого?) русского." },
+            { id: 4, q: "Выберите правильный вариант: Русский язык … функцию межнационального общения.", o: ["выполняют", "выполняла", "выполняет", "выполнять", "выполнит"], a: 2, e: "Подлежащее «русский язык» (ед.ч., м.р.), настоящее время: (что делает?) выполняет." },
+            { id: 5, q: "Выберите правильный вариант: Республика Казахстан – государство с полиэтническим … .", o: ["населении", "населения", "населением", "населению", "население"], a: 2, e: "Предлог «с» требует Творительного падежа (с кем? с чем?): с полиэтническим населением." },
+            { id: 6, q: "Восстановите предложение. Поставьте имя существительное в нужную форму: Нам дан во … самый богатый, меткий, могучий и поистине волшебный русский язык. (К.Паустовский)", o: ["владении", "владением", "владение", "владения", "владению"], a: 2, e: "Устойчивое сочетание «дать во владение» (Винительный падеж: во что?)." },
+            { id: 7, q: "Выберите вариант, в котором прилагательное употреблено во множественном числе:", o: ["русский язык", "русская литература", "русское слово", "русские туристы", "русский поэт"], a: 3, e: "Туристы (какие?) русские — форма множественного числа." },
+            { id: 8, q: "Восстановите глаголы: Иван … в магазин, … в магазин 10 минут, … в магазин, … в магазине полчаса, … домой из магазина, … домой 10 минут, … домой. Он сейчас дома и пишет эссе на русском языке.", o: ["пошёл, пришёл, шёл, был, пошёл, шёл, шёл", "пошёл, шёл, пришёл, был, пошёл, шёл, пришёл", "пошла, шла, зашла, была, пошла, пришла, пришла", "шёл, шёл, зашёл, был, шёл, пришёл, пришёл", "пошли, шли, пришли, были, пошли, шли, пришли"], a: 1, e: "Логика глаголов движения (м.р.): отправился (пошёл) -> процесс (шёл 10 мин) -> результат (пришёл) -> находился (был) -> отправился обратно (пошёл) -> процесс (шёл) -> результат (пришёл)." },
+            { id: 9, q: "Выберите правильный вариант: Чей это словарь? Это словарь … .", o: ["Ивану", "Иване", "Ивана", "Иван", "Иваном"], a: 2, e: "Принадлежность выражается Родительным падежом (кого?): словарь Ивана." },
+            { id: 10, q: "Выберите правильный вариант: Я приехал из … .", o: ["Россией", "Россия", "Россию", "России", "российский"], a: 3, e: "Предлог «из» требует Родительного падежа (из чего? откуда?): из России." },
+            { id: 11, q: "Выберите правильный вариант: На уроке мы переводили стихи ...", o: ["Пушкина", "Пушкине", "Пушкин", "Пушкиным", "Пушкину"], a: 0, e: "Родительный падеж (стихи кого?): стихи Пушкина." },
+            { id: 12, q: "Выберите глагол в правильной форме: Кто … стихи Пушкина на уроке?", o: ["переводить", "перевести", "переводили", "переводил", "переводила"], a: 3, e: "С местоимением «кто» глагол в прошедшем времени всегда ставится в мужском роде единственного числа: кто переводил?" },
+            { id: 13, q: "Восстановите в предложении глаголы, поставьте их в правильную форму: Раньше студенты … домашнее задание, и сегодня они тоже … домашнее задание.", o: ["не делала, не сделает", "не делали, не делают", "не делал, не делает", "не делать, не сделать", "не сделали, не сделают"], a: 1, e: "«Раньше» — прошедшее время мн.ч. (не делали), «сегодня» — настоящее время мн.ч. (не делают)." },
+            { id: 14, q: "Выберите правильный вариант: Сегодня Юля …, вчера она тоже …, а в воскресенье … .", o: ["работает, работала, отдыхала", "работает, отдыхала, работала", "работают, работали, отдыхали", "работает, работал, отдыхал", "работал, работал, отдыхал"], a: 0, e: "Юля (ж.р.): сегодня (наст.вр.) — работает, вчера (прош.вр.) — работала, в воскресенье (прош.вр.) — отдыхала." },
+            { id: 15, q: "Восстановите сообщение: Раньше я … только по-казахски и по-английски, а теперь уже хорошо … по-русски.", o: ["говорить, говорить", "сказал, скажу", "говорил, говорю", "говорили, говорят", "сказали, скажем"], a: 2, e: "Раньше (прош.вр., 1 лицо) — говорил, теперь (наст.вр., 1 лицо) — говорю." },
+            { id: 16, q: "Укажите, какие знаки препинания нужно поставить в предложении: Художник Вася хорошо рисует но плохо знает русский язык", o: [", .", ", , .", "– .", ".", ": ."], a: 0, e: "Перед противительным союзом «но» ставится запятая, в конце повествовательного предложения — точка." },
+            { id: 17, q: "Выберите правильный вариант: Студенты слушали интересные … .", o: ["лекцию", "лекциями", "лекциям", "лекции", "лекций"], a: 3, e: "Винительный падеж множественного числа (что?): интересные лекции." },
+            { id: 18, q: "Выберите вариант, в котором пропущен предлог:", o: ["смотреть телевизор", "петь караоке", "делать селфи", "слушать музыку смартфоне", "пить колу"], a: 3, e: "Правильно: слушать музыку НА смартфоне (пропущен предлог «на»)." },
+            { id: 19, q: "На какие вопросы отвечает слово ЗИМА в предложениях: Скоро зима. Наши первые экзамены зимой?", o: ["кто? какие?", "кто? когда?", "что? сколько?", "что? как?", "что? когда?"], a: 4, e: "Скоро (что?) зима (И.п., неодуш.). Экзамены (когда?) зимой (обстоятельство времени)." },
+            { id: 20, q: "Выберите правильный вариант: Я была в Хабаровске. Этот русский город находится на …, не очень далеко от Токио.", o: ["востоку", "восток", "востока", "востоке", "востоком"], a: 3, e: "Предложный падеж места (где? на чём?): на востоке." },
+            { id: 21, q: "Выберите правильный вариант: Мой самый интересный отпуск был в Сочи, когда там … Олимпийские игры. Это … город на юге. Турция близко. Море …", o: ["был, русский, тёплый.", "были, русская, тёплое.", "было, русский, тёплое.", "были, русские, тёплые.", "были, русский, тёплое."], a: 4, e: "Игры (мн.ч.) — были; город (м.р.) — русский; море (ср.р.) — тёплое." },
+            { id: 22, q: "Восстановите предложение, выбрав правильный вариант: Вы …, что я … в университете и … в кафе и … долго …", o: ["знаете, учу, работаю, не могу, отдыхаю.", "знаешь, учусь, работаю, не мог, отдыхать.", "знают, учусь, работать, не могут, отдыхать.", "знаете, учусь, работаю, не могу, отдыхать.", "знать, учить, работать, не мог, отдыхал."], a: 3, e: "Вы знаете (2 л. мн.ч.), я учусь (1 л. ед.ч.), работаю, не могу (что делать? инфинитив) отдыхать." },
+            { id: 23, q: "Выберите правильный вариант: Я читал, что русский писатель Чехов был на Сахалине и работал … .", o: ["сюда", "вверху", "вокруг", "вблизи", "там"], a: 4, e: "Наречие места «там» (где? — на Сахалине)." },
+            { id: 24, q: "Выберите правильный вариант: Это Зимний дворец. Там раньше зимой жили … .", o: ["русском царе", "русские цари", "русский царь", "русскими царями", "русских царей"], a: 1, e: "Глагол «жили» стоит во множественном числе, значит подлежащее в И.п. мн.ч. — русские цари." },
+            { id: 25, q: "Выберите правильный вариант: Раньше на столе всегда стоял самовар, … в России всегда любили и любят пить чай.", o: ["чтобы", "тогда", "как будто", "прежде чем", "потому что"], a: 4, e: "Придаточное причины (почему стоял самовар?) присоединяется союзом «потому что»." },
+            { id: 26, q: "Выберите предложение, которое продолжает содержание следующего: К сожалению, я ещё не был в России.", o: ["Но я много читал и слышал о России и её природе, об озере Байкал, о Сахалине.", "Летом в Барселоне только туристы.", "Год назад я была в Санкт-Петербурге.", "Это русский самовар.", "Обычно я отдыхаю зимой или осенью."], a: 0, e: "Логическое противопоставление с союзом «но»: не был, но много читал и слышал о России." },
+            { id: 27, q: "Выберите правильный вариант: Тут часто бывают …", o: ["концерты, выставки, лекции.", "концерт, выставка, лекция.", "концертов, выставок, лекций.", "концертах, выставках, лекциях.", "концерт, выставку, лекцию."], a: 0, e: "Глагол «бывают» (мн.ч.) требует подлежащих в И.п. мн.ч.: концерты, выставки, лекции." },
+            { id: 28, q: "Выберите правильный вариант: Каждый день я … пешком или … на метро или на самокате.", o: ["идти, ехать", "иду, хожу", "хожу, езжу", "езжу, езжу", "ходить, ездить"], a: 2, e: "Регулярное повторяющееся действие («каждый день»): пешком — хожу, на транспорте — езжу." },
+            { id: 29, q: "Выберите правильный вариант: В Москве живёт мой друг Слава. Он тоже …", o: ["модельера-дизайнера.", "модельеры-дизайнеры.", "модельеру-дизайнеру.", "модельер-дизайнер.", "модельером-дизайнером."], a: 3, e: "Составное именное сказуемое с нулевой связкой в настоящем времени (кто он?) — И.п.: модельер-дизайнер." },
+            { id: 30, q: "В каком произведении Абай высоко отозвался о значении русского языка?", o: ["в поэме «Искандер»", "в «Сказании об Азиме»", "в «Словах назидания»", "в поэме «Масгуд»", "в стихах, посвященных временам года"], a: 2, e: "В «Словах назидания» (25-е слово) Абай Кунанбаев призывал изучать русский язык и культуру." },
+            { id: 31, q: "Выберите правильный вариант: Вот … группа. Это … преподаватель.", o: ["наши, наш", "наша, наш", "наш, наша", "наше, наша", "наш, наш"], a: 1, e: "Группа (ж.р.) — наша; преподаватель (м.р.) — наш." },
+            { id: 32, q: "Выберите правильный вариант: Это Ахмет. … бизнесмен. Вот Нина. … преподаватель.", o: ["Он. Он", "Она. Она", "Он. Она", "Она. Он", "Они. Они"], a: 2, e: "Ахмет (м.р.) — Он; Нина (ж.р.) — Она." },
+            { id: 33, q: "Выберите правильный вариант: Мы … селфи с нашей группой и … в «Инстаграме».", o: ["делать, публиковать", "сделал, опубликовал", "сделали, опубликовали", "сделала, опубликовала", "сделать, опубликовать"], a: 2, e: "Местоимение «мы» (мн.ч.) требует глаголов во множественном числе: сделали, опубликовали." },
+            { id: 34, q: "Какие из этих слов отвечают на вопрос КТО?", o: ["человек, тётя, преподаватель", "море, журнал, город", "здание, аудитория, площадь", "карандаш, университет, такси", "чашка, кафе, ресторан"], a: 0, e: "Одушевлённые существительные отвечают на вопрос «кто?»: человек, тётя, преподаватель." },
+            { id: 35, q: "Выберите правильный вариант: Вот … визитка. Тут … имя, … фамилия, … профессия, … телефон и … электронная почта.", o: ["мои, мои, моя, моя, мой, мой", "мой, моё, мой, моя, мой, мой", "моя, мой, моё, моя, мой, моя", "моя, мой, моя, моя, мои, мои", "моя, моё, моя, моя, мой, моя"], a: 4, e: "Визитка (ж.р. — моя), имя (ср.р. — моё), фамилия (ж.р. — моя), профессия (ж.р. — моя), телефон (м.р. — мой), почта (ж.р. — моя)." },
+            { id: 36, q: "Выберите правильный вариант: уверенность в завтрашнем …", o: ["днями", "днем", "дне", "дня", "день"], a: 2, e: "Предложный падеж (в чём?): в завтрашнем дне." },
+            { id: 37, q: "Выберите предложение, в котором знаки препинания расставлены верно:", o: ["Работа для женщины – это место, где можно проявить свои способности, это сфера общения, в которой к женщине нередко относятся лучше чем дома.", "Работа для женщины – это место где можно проявить свои способности, это сфера общения в которой к женщине нередко относятся лучше, чем дома.", "Работа для женщины – это место, где можно проявить свои способности, это сфера общения в которой к женщине нередко относятся лучше, чем дома.", "Работа для женщины – это место, где можно проявить свои способности, это сфера общения, в которой к женщине нередко относятся лучше, чем дома.", "Работа для женщины – это место, где можно проявить свои способности это сфера общения, в которой к женщине нередко относятся лучше, чем дома."], a: 3, e: "Выделяются придаточные предложения («где...», «в которой...»), части БСП и сравнительный оборот («лучше, чем дома»)." },
+            { id: 38, q: "Выберите правильный вариант: Среди факторов, по которым люди ценят свою жизнь, важное место занимает принадлежность к определенному … коллективу.", o: ["трудовым", "трудовом", "трудовая", "трудовой", "трудовому"], a: 4, e: "Дательный падеж м.р. (к какому коллективу?): к определенному трудовому коллективу." },
+            { id: 39, q: "Определите падеж слов «безработица», «инфляция», «кризис», «катастрофа» в предложении: Второй фактор, заставляющий женщин держаться за работу – неуверенность в завтрашнем дне, вызванная безработицей, инфляцией, экономическим кризисом, экологическими катастрофами и др.", o: ["Т.п.", "И.п.", "Р.п.", "П.п.", "Д.п."], a: 0, e: "Вызванная (кем? чем?) безработицей, инфляцией, кризисом, катастрофами — Творительный падеж." },
+            { id: 40, q: "Выберите простую сравнительную степень для прилагательного СОВРЕМЕННЫЕ:", o: ["современен", "более современный", "современнее", "самый современный", "современно"], a: 2, e: "Простая сравнительная степень образуется при помощи суффикса -ее: современнее." },
+            { id: 41, q: "Определите разряд местоимения: Дети перестали заботиться о СВОИХ родителях.", o: ["указательное", "отрицательное", "личное", "возвратное", "притяжательное"], a: 4, e: "Местоимение «свой» указывает на принадлежность и является притяжательным." },
+            { id: 42, q: "Определите разряд местоимения ИХ: Это так называемый конфликт «отцов и детей», который выражается в их разном отношении к существующим в жизни проблемам.", o: ["возвратное", "вопросительное", "личное", "указательное", "притяжательное"], a: 4, e: "Отвечает на вопрос «чьём?» (в чьём отношении? — в их). Это притяжательное местоимение." },
+            { id: 43, q: "Определите лексическое значение слова ПРОБЛЕМА:", o: ["чувство самоотверженной, сердечной привязанности.", "сложный вопрос, задача, требующие разрешения, исследования.", "разговор между двумя или несколькими лицами.", "столкновение, серьёзное разногласие, спор.", "группа живущих вместе родственников."], a: 1, e: "Проблема — это сложный теоретический или практический вопрос, требующий изучения и разрешения." },
+            { id: 44, q: "Выберите глагол совершенного вида:", o: ["играют", "заключаются", "перестали", "приводит", "говорит"], a: 2, e: "Перестали (что сделали?) — глагол совершенного вида." },
+            { id: 45, q: "Выберите правильный вариант окончаний: Современные социальные проблемы семьи заключаются в ослаблении связей между ...", o: ["родственниками, родителями и детьми.", "родственников, родителей и детей.", "родственники, родители и дети.", "родственникам, родителям и детям.", "родственниках, родителях и детях."], a: 0, e: "Предлог «между» требует Творительного падежа (между кем?): родственниками, родителями и детьми." },
+            { id: 46, q: "Выберите правильный вариант слова СЕМЬЯ в творительном падеже:", o: ["семьей", "семья", "семью", "семье", "семьи"], a: 0, e: "Творительный падеж (кем? чем?): семьёй." },
+            { id: 47, q: "Выберите предложение с глаголом несовершенного вида:", o: ["Большак нес основную тяжесть сельскохозяйственных работ, строительства.", "Работа для женщины – это возможность проявить свои способности.", "Он собрал на семейный совет всю семью.", "Это привело к глубоким негативным последствиям.", "Благодаря этому дети получили наглядный урок совместного обсуждения дел."], a: 0, e: "«Нёс» (что делал?) — глагол несовершенного вида (в остальных: проявить, собрал, привело, получили — сов. вид)." },
+            { id: 48, q: "В каком варианте существительное употреблено в творительном падеже?", o: ["жена большака", "личный пример", "особым уважением", "карточный домик", "с самого детства"], a: 2, e: "Особым уважением (кем? чем?) — Творительный падеж." },
+            { id: 49, q: "Выберите правильный вариант: Дом без мужчины – карточный домик, в котором всё …", o: ["хрупко и ненадежно.", "хрупок и ненадежен.", "хрупкий и ненадежный.", "хрупкая и ненадежная.", "хрупкие и ненадежные."], a: 0, e: "Местоимение «всё» (ср.р., ед.ч.) согласуется с краткими прилагательными среднего рода: хрупко и ненадёжно." },
+            { id: 50, q: "Выберите правильный вариант окончаний: Долг женщины – быть хранительниц… семейн… очаг… .", o: ["-ый, -аго, -и.", "-ей, -ого, -а.", "-эй, -ых, -а.", "-ей, -ого, -ов.", "-ой, -ово, -а."], a: 1, e: "Быть (кем? Т.п.) хранительницей (чего? Р.п.) семейного очага." },
+
+            // --- БӨЛІМ 2: 51 - 100 ---
+            { id: 51, q: "Выберите предложение, в котором знаки препинания расставлены верно:", o: ["Мать показывала личный пример любви, заботы, чуткости нежности.", "Мать показывала личный пример любви, заботы, чуткости, нежности.", "Мать показывала личный пример любви, заботы чуткости, нежности.", "Мать показывала личный пример любви заботы, чуткости, нежности.", "Мать, показывала, личный пример любви, заботы, чуткости, нежности."], a: 1, e: "Однородные дополнения разделяются запятыми: любви, заботы, чуткости, нежности." },
+            { id: 52, q: "Определите падеж слов ЭЛЕМЕНТ и ВОСПИТАНИЕ в предложении: Такое отношение было важным элементом нравственного воспитания, которое закладывалось с самого детства", o: ["Д.п., П.п.", "Т.п., Р.п.", "П.п., Р.п.", "Т.п., В.п.", "И.п., Р.п."], a: 1, e: "Было (чем? Т.п.) элементом; элементом (чего? Р.п.) воспитания." },
+            { id: 53, q: "Выберите правильный вариант: Долг мужчины – заботиться о семье, брать на себя самые сложные … .", o: ["обязанностями", "обязанности", "обязанностям", "обязанность", "обязанностей"], a: 1, e: "Брать на себя (что? В.п. мн.ч.) самые сложные обязанности." },
+            { id: 54, q: "Определите падеж существительного ПРИНЦИП в предложении: Вся культура поведения строилась на принципе уважительного отношения к мужчинам и старшим членам семьи.", o: ["В.п.", "Р.п.", "П.п.", "Т.п.", "И.п."], a: 2, e: "Строилась (на чём?) на принципе — Предложный падеж." },
+            { id: 55, q: "Укажите разряд местоимения ОН:", o: ["определительное", "личное", "возвратное", "указательное", "вопросительное"], a: 1, e: "Он — личное местоимение 3-го лица единственного числа." },
+            { id: 56, q: "Выберите правильный вариант: Рекомендовать единый для всех … распорядок дня невозможно.", o: ["студентов", "студенты", "о студентах", "студент", "студентами"], a: 0, e: "Для всех (кого? Р.п. мн.ч.) студентов." },
+            { id: 57, q: "Выберите правильный вариант: Физиологической нормой для ... является 10-11 часов в сутки.", o: ["занятиями учебным трудом", "занятиях учебным трудом", "занятий учебным трудом", "занятиям учебным трудом", "занятие учебным трудом"], a: 2, e: "Предлог «для» требует Родительного падежа (для чего?): для занятий учебным трудом." },
+            { id: 58, q: "Выберите правильный вариант: Следует помнить, что самыми … днями недели являются среда и четверг.", o: ["продуктивных", "продуктивным", "продуктивными", "продуктивные", "продуктивный"], a: 2, e: "Творительный падеж мн.ч. (какими днями?): самыми продуктивными днями." },
+            { id: 59, q: "Выберите правильный вариант: Можно рекомендовать … вариант распределения суточного времени студента.", o: ["примерный", "примерная", "примерное", "примерные", "примерному"], a: 0, e: "Винительный падеж м.р. (какой вариант?): примерный вариант." },
+            { id: 60, q: "Выберите правильный вариант: Воскресенье должно стать днем активн… физическ… труда и отдыха.", o: ["-ого, -его", "-ому, -ему", "-ому, -ому", "-ого, -аго", "-ого, -ого"], a: 4, e: "Родительный падеж м.р. (труда какого?): активного физического труда." },
+            { id: 61, q: "Укажите имя существительное женского рода:", o: ["луч", "мать", "день", "ребёнок", "студент"], a: 1, e: "Мать (она моя) — существительное женского рода 3-го склонения." },
+            { id: 62, q: "Укажите имя существительное среднего рода:", o: ["общество", "польза", "труд", "храбрость", "университет"], a: 0, e: "Общество (оно моё) — существительное среднего рода." },
+            { id: 63, q: "Укажите имя существительное мужского рода:", o: ["любовь", "счастье", "режим", "нравственность", "дочь"], a: 2, e: "Режим (он мой) — существительное мужского рода." },
+            { id: 64, q: "Укажите имя существительное во множественном числе:", o: ["цвет", "молодёжь", "доброта", "любовь", "кумиры"], a: 4, e: "Кумиры (ед.ч. — кумир) — множественное число." },
+            { id: 65, q: "Определите тему: «Учебные занятия планируются по 4-6 часов. Самостоятельной работе по выполнению домашних и других видов внеаудиторных занятий отводится 3,5-4 часа. На общественные и культурные мероприятия и спорт по 1,5 часа, питание, самообслуживание и переезды на транспорте – 3 часа, другие виды работы – 0,5 часа, на сон 7-8 часов».", o: ["первая женщина-журналист", "юрта", "молодёжь и наука", "роль мужчины и женщины в семье", "режим дня"], a: 4, e: "В тексте описывается распределение часов в течение суток — режим дня студента." },
+            { id: 66, q: "Выберите правильный вариант: У казахов есть одно … качество.", o: ["замечательную", "замечательный", "замечательные", "замечательная", "замечательное"], a: 4, e: "Качество (ср.р., ед.ч.) — замечательное." },
+            { id: 67, q: "Выберите правильный вариант: … девушка в 1902 году окончила русско-казахскую гимназию в Костанае.", o: ["целеустремлённую и талантливую", "целеустремлённые и талантливые", "целеустремлённый и талантливый", "целеустремлённой и талантливой", "целеустремлённая и талантливая"], a: 4, e: "Девушка (ж.р., И.п.) — целеустремлённая и талантливая." },
+            { id: 68, q: "Определите падеж существительного ПОЭЗИЯ в предложении: Назипа очень любила поэзию великого Абая.", o: ["Т.п.", "Д.п.", "И.п.", "Р.п.", "В.п."], a: 4, e: "Любила (кого? что?) поэзию — Винительный падеж." },
+            { id: 69, q: "Выберите правильный вариант: В 1917 году Назипа … в съезде казахов Семипалатинской области и … в Правление съезда.", o: ["участвует, входит", "участвуешь, входишь", "участвовать, входить", "участвую, вхожу", "участвуем, входим"], a: 0, e: "Назипа (3-е лицо ед.ч., настоящее историческое время): участвует, входит." },
+            { id: 70, q: "Выберите правильный вариант: О чём … в такой обстановке?", o: ["лазать", "играть", "стирать", "бежать", "писать"], a: 4, e: "По смыслу (текст о журналистике, Назипе Кулжановой): о чём писать в такой обстановке?" },
+            { id: 71, q: "Выберите предложение, в котором знаки препинания расставлены верно:", o: ["Находясь на этой работе, она стала известна как главный специалист по подготовке казахской азбуки.", "Оставалось одно: писать правду невзирая на то что творится вокруг.", "Какими бы, жестокими ни были, споры они слушались слова старших иногда отменяя смертные приговоры.", "«Голову можно отрезать, но язык отрезать нельзя» говорят в таких случаях.", "Казахстанские журналисты – не забыли о священных, качествах слова."], a: 0, e: "Деепричастный оборот «Находясь на этой работе» обособляется запятой; перед «как» в значении «в качестве» запятая не ставится." },
+            { id: 72, q: "Выберите правильный вариант: … журналист не останавливается на этом, активно участвует в жизни народа и страны, пишет статьи на злобу дня.", o: ["Пламенным", "Пламенный", "Пламенного", "Пламенному", "Пламенные"], a: 1, e: "Журналист (м.р., И.п., ед.ч.) — Пламенный." },
+            { id: 73, q: "Выберите правильный вариант: Современн… общество уже давно почувствовало остр… необходимость в повышении уровня культуры поведения и общения.", o: ["ое, ую", "ая, ому", "ый, юю", "ах, ым", "ого, ами"], a: 0, e: "Общество (ср.р., И.п.) — современное; необходимость (ж.р., В.п.) — острую." },
+            { id: 74, q: "Выберите правильный вариант: Важно подчеркнуть, … в речевом этикете передается социальная информация о говорящем и его адресате.", o: ["поэтому", "чтобы", "что", "потому что", "для этого"], a: 2, e: "Изъяснительное придаточное (подчеркнуть что?) присоединяется союзом «что»." },
+            { id: 75, q: "Выберите вариант с глаголом несовершенного вида:", o: ["напишет скоро", "поможет составить текст", "покажет новый наряд", "скажет вовремя", "включает в себя"], a: 4, e: "«Включает» (что делает?) — несовершенный вид (остальные отвечают на вопрос «что сделает?»)." },
+            { id: 76, q: "Выберите предложение, в котором знаки препинания расставлены верно:", o: ["Она собирает, людей пропагандирует высокое поэтическое искусство, знакомит читателей, и слушателей с творчеством поэта, читает его стихи.", "Таким образом, выбор наиболее уместного выражения речевого этикета, и составляет правила (да и искусство) вступления в коммуникацию.", "С этого времени, она пишет для газет, «Казах», «Сарыарка» и «Алаш».", "Широкое понятие культуры непременно включает в себя то, что называют культурой общения, культурой речевого поведения.", "Находясь, на этой работе, она стала известна, как главный специалист по подготовке казахской азбуки."], a: 3, e: "Запятая отделяет придаточное «что называют...» и разделяет однородные дополнения «культурой общения, культурой речевого поведения»." },
+            { id: 77, q: "Выберите прилагательное женского рода:", o: ["первый", "важное", "белые", "храбрая", "личное"], a: 3, e: "Храбрая (окончание -ая) — женский род." },
+            { id: 78, q: "Выберите правильный вариант: Это связано с потребностью людей познать, как нужно вести себя в той или иной … обстановке, как правильно устанавливать и поддерживать …, а через него и … контакт.", o: ["речевая, деловая, дружеская", "речевые, деловые, дружеские", "речевое, деловое, дружеские", "речевую, деловой, дружескому", "речевой, деловой, дружеский"], a: 4, e: "В обстановке (П.п., ж.р.) — речевой; поддерживать контакт (В.п., м.р.) — деловой, дружеский." },
+            { id: 79, q: "Выберите правильный вариант: Мард побывал в гостях у одного из … .", o: ["батыры", "батырах", "батыр", "батырами", "батыров"], a: 4, e: "У одного из (кого? Р.п. мн.ч.) батыров." },
+            { id: 80, q: "Выберите правильный вариант: Толстая кошма … от зимней стужи, она же … от палящих лучей солнца.", o: ["предохранял, защищался", "предохраняли, защищали", "предохранял, защищал", "предохраняло, защищало", "предохраняла, защищала"], a: 4, e: "Кошма (ж.р.) — предохраняла, она (ж.р.) — защищала." },
+            { id: 81, q: "Выберите правильный вариант: Но гениальность юрты заключается не только в вышеперечисленных достоинствах, но и в том, … юрте не страшны практически никакие природные катаклизмы.", o: ["поэтому", "как", "для", "что", "потомучто"], a: 3, e: "Конструкция «заключается в том, что...»." },
+            { id: 82, q: "Выберите правильный вариант: Это … создание творческого гения народа-кочевника служило не только жильем, но и показывало время.", o: ["удивительные", "удивительный", "удивительным", "удивительное", "удивительная"], a: 3, e: "Создание (ср.р., И.п.) — удивительное." },
+            { id: 83, q: "Определите падеж существительного ЮРТА в предложении: Строение юрты без особых проблем выдерживает сильнейшие ураганы и землетрясения.", o: ["Т.п.", "Р.п.", "Д.п.", "П.п.", "И.п."], a: 1, e: "Строение (чего?) юрты — Родительный падеж." },
+            { id: 84, q: "Определите падеж прилагательного УДИВИТЕЛЬНЫЙ в предложении: Удивительным образом летом в юрте царит желанная прохлада.", o: ["И.п.", "Т.п.", "П.п.", "Д.п.", "Р.п."], a: 1, e: "Образом (каким? Т.п.) удивительным." },
+            { id: 85, q: "Выберите вариант, в котором все прилагательные качественные:", o: ["интересный, золотой, наземный", "крутой, лёгкий, японский", "ясный, хитрый, умный", "круглый, крупный, лисий", "деревянный, чистый, стальной"], a: 2, e: "Ясный, хитрый, умный — обозначают признаки, которые могут проявляться в большей или меньшей степени (яснее, хитрее, умнее)." },
+            { id: 86, q: "Выберите вариант, в котором все прилагательные относительные:", o: ["крупный, огненный, тёплый", "оранжевый, светлый, урожайный", "острый, маленький, железный", "твёрдый, жёсткий, лисий", "оловянный, немецкий, хрустальный"], a: 4, e: "Оловянный (из олова), немецкий (относящийся к немцам/Германии), хрустальный (из хрусталя) — относительные." },
+            { id: 87, q: "Выберите наречия места:", o: ["справа, наверху", "неспроста, сдуру", "утром, днём", "сгоряча, сослепу", "поневоле, со зла"], a: 0, e: "Отвечают на вопрос «где?»: справа, наверху." },
+            { id: 88, q: "Выберите наречия времени:", o: ["слишком, еле-еле", "хорошо, быстро", "накануне, сейчас", "недаром, спросонок", "набело, верхом"], a: 2, e: "Отвечают на вопрос «когда?»: накануне, сейчас." },
+            { id: 89, q: "В каком варианте существительное употреблено в родительном падеже?", o: ["в гостях", "блаженному теплу", "с интересом", "без усилий", "природные катаклизмы"], a: 3, e: "Предлог «без» употребляется с Родительным падежом (без чего?): без усилий." },
+            { id: 90, q: "Продолжите высказывание: «Устают, изнемогают не только от того, что много работают, …».", o: ["так это выбор профессии", "а от того, что плохо работают", "кто сам выбирает свое дело", "потому что труд – это отец удовольствия", "которые любят и умеют работать"], a: 1, e: "Известная цитата Н.Е. Введенского: «...не только от того, что много работают, а от того, что плохо работают»." },
+            { id: 91, q: "Продолжите высказывание: «Важно подчеркнуть, что в речевом этикете …", o: ["об отношениях равенства / неравенства по возрасту.", "нужно вести себя в той или иной обстановке.", "составляет правила вступления в коммуникацию.", "называют бескультурное поведение человека.", "передается социальная информация о говорящем и его адресате."], a: 4, e: "См. вопрос №74 из этого же текста: «...передается социальная информация о говорящем и его адресате»." },
+            { id: 92, q: "Выберите наречия образа действия:", o: ["впятеро, очень", "наперекор, слева", "светло, специально", "вверху, ночью", "быстро, скучно"], a: 4, e: "Отвечают на вопрос «как? каким образом?»: быстро, скучно." },
+            { id: 93, q: "Выберите вариант, в котором существительное употреблено во множественном числе", o: ["итальянец", "швед", "француз", "японцы", "казахстанец"], a: 3, e: "Японцы (ед.ч. — японец) — множественное число." },
+            { id: 94, q: "Выберите правильный вариант: Отдают предпочтение активному … .", o: ["отдыха", "отдыхом", "отдыхе", "отдых", "отдыху"], a: 4, e: "Отдают предпочтение (чему? Д.п.) активному отдыху." },
+            { id: 95, q: "Выберите правильный вариант: Столицей Японии … город Токио.", o: ["являлось", "являлась", "являлись", "является", "являются"], a: 3, e: "Подлежащее «город Токио» (м.р., ед.ч., наст.вр.): является." },
+            { id: 96, q: "Укажите вариант, который содержит одушевленное имя существительное:", o: ["продолжительность", "на берегу моря", "денежный обмен", "билетик на концерт", "император Дзимму"], a: 4, e: "Император Дзимму (кто?) — одушевлённое существительное." },
+            { id: 97, q: "Выберите словосочетание, в котором прилагательное стоит в женском роде:", o: ["буддийский храм", "тихоокеанский остров", "крабовое мясо", "чайная церемония", "офисные клерки"], a: 3, e: "Церемония (какая?) чайная — женский род." },
+            { id: 98, q: "Выберите словосочетание, в котором существительное стоит в мужском роде:", o: ["апельсиновое мороженое", "императорская семья", "прекрасная сакура", "буддийский храм", "крабовое мясо"], a: 3, e: "Храм (он мой) — мужской род." },
+            { id: 99, q: "Выберите правильный вариант: Театр, музыка, литература, эстрада – это … виды искусства.", o: ["временное", "временные", "временная", "временность", "временный"], a: 1, e: "Виды (какие? мн.ч.) — временны́е (существующие во времени)." },
+            { id: 100, q: "Выберите правильный вариант: Посещать галереи и выставки – … любимое занятие.", o: ["моя", "мой", "своё", "свои", "моё"], a: 4, e: "Занятие (ср.р., ед.ч.) — моё." },
+
+            // --- БӨЛІМ 3: 101 - 150 ---
+            { id: 101, q: "Выберите правильный вариант: Это Самал. ... любит играть в шахматы и смотреть фильмы.", o: ["Они", "О ней", "Она", "Оно", "Он"], a: 2, e: "Самал — женское имя, используется местоимение «Она»." },
+            { id: 102, q: "Выберите правильный вариант: Бестолковый отдых … хуже работы.", o: ["утомило", "утомляет", "утомили", "утомила", "утомлять"], a: 1, e: "Отдых (м.р., ед.ч., наст.вр.) — утомляет." },
+            { id: 103, q: "Выберите правильный вопрос к предложению: Марат мой однокурсник.", o: ["Марат чьи однокурсник?", "Марат чьё однокурсник?", "Марат чей однокурсник?", "Марат чья однокурсник?", "Марат чью однокурсник?"], a: 2, e: "Однокурсник (м.р., ед.ч.) — вопрос «чей?»." },
+            { id: 104, q: "Выберите правильный вариант: У … была своя история.", o: ["их", "её", "него", "нём", "его"], a: 2, e: "После предлога «у» к местоимению 3-го лица прибавляется начальное «н»: у него (Р.п.)." },
+            { id: 105, q: "Выберите правильный вариант: Наивысшие оценки … пляжи.", o: ["получить", "получились", "получило", "получила", "получили"], a: 4, e: "Подлежащее «пляжи» (мн.ч.) — глагол во множественном числе: получили." },
+            { id: 106, q: "Выберите правильный вариант: Среди европейцев особо … Прага.", o: ["популярно", "популярен", "популярна", "популярный", "популярны"], a: 2, e: "Прага (ж.р., ед.ч.) — краткое прилагательное женского рода: популярна." },
+            { id: 107, q: "Выберите правильный вариант: Мы познакомились с … .", o: ["моя соседкой", "моя соседка", "мой соседкой", "моей соседка", "моей соседкой"], a: 4, e: "Предлог «с» требует Творительного падежа ж.р. (с кем?): с моей соседкой." },
+            { id: 108, q: "Выберите правильный вариант окончаний: Страна, где в тени небоскреб… скрываются старинн… деревянн… храм….", o: ["-ов, -ые, -ые, -ы", "-ов, -ые, -ые, -и", "-ов, -ые, -ые, -а", "-ов, -ые, -ый, -а", "-ов, -ые, -ый, -ы"], a: 0, e: "В тени (чего? Р.п.) небоскрёбов; скрываются (что? И.п. мн.ч.) старинные деревянные храмы." },
+            { id: 109, q: "Определите род существительных в предложении: Маршрут лежал через Токио.", o: ["м.р., ср.р.", "м.р., м.р.", "ср.р., м.р.", "ср.р., ср.р.", "м.р., ж.р."], a: 1, e: "Маршрут (м.р.), Токио (несклоняемое географическое название — город, поэтому мужской род)." },
+            { id: 110, q: "Укажите вариант, который содержит местоимения из предложения: Театр, музыка, литература, эстрада – временные виды искусства, они меняются на протяжении времени, пока ими наслаждается зритель.", o: ["виды, они", "виды, ими", "пока, ими", "они, ими", "на, они"], a: 3, e: "Личные местоимения 3-го лица мн.ч.: они (И.п.) и ими (Т.п.)." },
+            { id: 111, q: "Определите падеж слова ЖИТЕЛЯ (н.ф. – житель):", o: ["именительный падеж", "дательный падеж", "творительный падеж", "предложный падеж", "родительный падеж"], a: 4, e: "Нет (кого?) жителя — Родительный (или Винительный одуш.) падеж." },
+            { id: 112, q: "Выберите правильный вариант: Я люблю заниматься … .", o: ["спорту", "спорта", "спорт", "спортом", "спорте"], a: 3, e: "Глагол «заниматься» требует Творительного падежа (чем?): спортом." },
+            { id: 113, q: "Выберите правильный вариант: Продолжительность отпуска в Словении составляет 36 календарных ….", o: ["днях", "дни", "днями", "дней", "день"], a: 3, e: "После числительного 36 существительное ставится в Родительный падеж мн.ч.: 36 дней." },
+            { id: 114, q: "Выберите правильный вариант: Большой популярностью … туристические центры на побережье моря.", o: ["пользоваться", "пользуетесь", "пользуется", "пользуемся", "пользуются"], a: 4, e: "Подлежащее «центры» (мн.ч., 3-е лицо) — пользуются." },
+            { id: 115, q: "Определите вид глагола в словосочетании: РАЗГУЛИВАЮТ ПО УЛИЦАМ:", o: ["будущий", "настоящий", "совершенный", "прошедший", "несовершенный"], a: 4, e: "Разгуливают (что делают?) — несовершенный вид." },
+            { id: 116, q: "Восстановите предложение. Поставьте имя существительное в нужную форму: Эта поездка стала переломным … в моей жизни.", o: ["момент", "моментом", "момента", "моменте", "моменту"], a: 1, e: "Стала (чем? Т.п.) переломным моментом." },
+            { id: 117, q: "Определите падеж слова СВЯЩЕННЫЙ в предложении: Полигимния – муза священных гимнов.", o: ["Т.п.", "И.п.", "П.п.", "Д.п.", "Р.п."], a: 4, e: "Муза (каких? чего?) священных гимнов — Родительный падеж." },
+            { id: 118, q: "Определите падеж существительного МУЗА в предложении: Мифы Древней Греции рассказывают нам о 9-ти музах.", o: ["П.п", "И.п.", "Т.п.", "В.п", "Р.п."], a: 0, e: "Рассказывают (о ком?) о музах — Предложный падеж." },
+            { id: 119, q: "Восстановите глаголы в предложении: Марат … мне историю о нём, а я … ему легенду о городе.", o: ["рассказал, рассказала", "рассказало, рассказала", "рассказали, рассказала", "рассказала, рассказала", "рассказал, рассказали"], a: 0, e: "Марат (м.р.) — рассказал, я (в данном контексте ж.р.) — рассказала." },
+            { id: 120, q: "Укажите вопросительное предложение (знаки препинания в конце предложений не расставлены):", o: ["Искусства родственны между собой", "Каллиопа – муза эпической поэзии", "Трое из муз посвятили себя музыке", "Свойство всех искусств отражает разумность и гармонию самой природы", "Сколько сюжетов дала история музыке"], a: 4, e: "Предложение содержит вопросительное слово «Сколько»." },
+            { id: 121, q: "Укажите верный вариант: Вы пойдете … на экскурсию?", o: ["со мной", "мной", "стобой", "с моей", "собой"], a: 0, e: "Творительный падеж местоимения «я» с предлогом: со мной." },
+            { id: 122, q: "В каком варианте существительное употреблено в родительном падеже:", o: ["театральному представлению", "общественного бала", "доступные маскарады", "конной езде", "цирковом искусстве"], a: 1, e: "(Чего?) общественного бала — Родительный падеж." },
+            { id: 123, q: "Выберите высказывание о музыке:", o: ["История – наука, но история – это память человечества.", "Каждая нота, каждый аккорд неповторимы.", "Весь мир – театр. В нём женщины, мужчины – все актеры.", "Единственный царь и владыка сцены – талантливый артист.", "Клоун – это человек-детство."], a: 1, e: "Слова «нота» и «аккорд» относятся к музыкальному искусству." },
+            { id: 124, q: "Восстановите сообщение: Я хочу пригласить … на день рождения.", o: ["ты", "тебе", "твой", "тебя", "тобой"], a: 3, e: "Пригласить (кого? В.п.) тебя." },
+            { id: 125, q: "Продолжите высказывание: Поняла, что смогу выжить в любой стране и что улыбка – …", o: ["офисные клерки, которые ходят в солидных костюмах и резиновых кроксах.", "страна, где в тени небоскребов скрываются старинные деревянные храмы.", "страна контрастов.", "одно из рекомендуемых мест для наблюдения за цветением сакуры.", "универсальный ключ к любому человеку."], a: 4, e: "Смысловое соответствие: улыбка — универсальный ключ к любому человеку." },
+            { id: 126, q: "Какое слово в следующем предложении является местоимением: Мне очень повезло увидеть императорскую семью?", o: ["императорскую", "повезло", "очень", "семью", "мне"], a: 4, e: "Мне — личное местоимение «я» в Дательном падеже." },
+            { id: 127, q: "Кому принадлежит высказывание «Досуг без духовных занятий – гибель для человека»?", o: ["Ф. Достоевский", "А. Шопенгауэр", "Ф. Ницше", "Н. Чернышевский", "О. Бальзак"], a: 1, e: "Афоризм принадлежит немецкому философу Артуру Шопенгауэру." },
+            { id: 128, q: "Кому принадлежит высказывание «Характер человека больше всего показывается в том, какой вид отдыха легче и приятнее для него»?", o: ["Н. Чернышевский", "Ф. Достоевский", "А. Шопенгауэр", "О. Бальзак", "Ф. Ницше"], a: 0, e: "Высказывание принадлежит русскому писателю и мыслителю Н.Г. Чернышевскому." },
+            { id: 129, q: "Поставьте окончания в словах: Казахстан богат сво… как стар… традициями, так и нов…, приобретен… за годы независимости.", o: ["-еми, -ыми, -ыми, -ыми", "-ыми, -ыми, -ыми, -ыми", "-ими, -ыми, -ими, -ыми", "-ими, -ыми, -ыми, -ыми", "-ими, -ыми, -ыми, -ими"], a: 3, e: "Творительный падеж мн.ч.: своими (окончание -ими), старыми (-ыми), новыми (-ыми), приобретёнными (-ыми)." },
+            { id: 130, q: "Привет, Марат! Я хочу пригласить … на мой день рождения в субботу!", o: ["меня", "тебя", "ты", "его", "их"], a: 1, e: "Обращение на «ты» к Марату: пригласить (кого?) тебя." },
+            { id: 131, q: "В … семье очень любят отмечать праздник Наурыз.", o: ["моей", "нашем", "моём", "твоём", "твоих"], a: 0, e: "Семья (ж.р., П.п. — в чьей семье?) — в моей семье." },
+            { id: 132, q: "Определите время глагола: В Казахстане широко отмечают как государственные, так и религиозные праздники.", o: ["прошедшее время", "будущее время", "настоящее время", "неопределенное время", "инфинитив"], a: 2, e: "Отмечают (что делают сейчас / регулярно?) — настоящее время." },
+            { id: 133, q: "В каком наречии пропущена буква О?", o: ["издалек…", "докрасн…..", "издавн….", "справ….", "вправ…."], a: 4, e: "Наречия с приставками в-, на-, за- имеют на конце суффикс -о (вправо), а с приставками из-, до-, с- — суффикс -а (издалека, докрасна, издавна, справа)." },
+            { id: 134, q: "Укажите, какое слово является обстоятельством в предложении: Основными религиями в Казахстане являются ислам и христианство.", o: ["ислам", "в Казахстане", "являются", "христианство", "религиями"], a: 1, e: "Являются (где?) в Казахстане — обстоятельство места." },
+            { id: 135, q: "Укажите подлежащее в предложении: В Казахстане ислам и христианство считаются равноправными.", o: ["в Казахстане", "христианство", "ислам", "ислам и христианство", "считаются"], a: 3, e: "Однородные подлежащие (что?): ислам и христианство." },
+            { id: 136, q: "Найдите в предложении глагол первого спряжения: В Казахстане официально отмечают самый значимый в христианстве день – Рождество Христово.", o: ["отмечают", "Рождество", "самый", "день", "официально"], a: 0, e: "Отмечают (инфинитив «отмечать» на -ать, не исключение) — I спряжение." },
+            { id: 137, q: "Укажите способ выражения логико-смысловых отношений в данном предложении: В настоящее время все чаще встречаются смешанные браки.", o: ["временные отношения", "целевые отношения", "объектные отношения", "атрибутивные отношения", "пространственные отношения"], a: 0, e: "Конструкция «в настоящее время» указывает на время действия (временны́е отношения)." },
+            { id: 138, q: "Определите разряд прилагательного НАЦИОНАЛЬНАЯ:", o: ["притяжательное", "личное", "качественное", "меры и степени", "относительное"], a: 4, e: "Национальная (относящаяся к нации) — относительное прилагательное." },
+            { id: 139, q: "Выберите правильный вариант: Национальные праздники Казахстана … особое историческое значение.", o: ["выполняют", "делают", "играют", "имеют", "занимают"], a: 3, e: "Устойчивое глагольно-именное сочетание: иметь значение (роли — играют, значение — имеют)." },
+            { id: 140, q: "Найдите грамматическую основу в предложении: Республика Казахстан – наиболее стабильное государство среди стран Центральной Азии.", o: ["Государство Центральной Азии", "грамматической основы нет", "Стабильное государство", "Республика Казахстан – государство", "Республика Казахстан – стабильное государство"], a: 3, e: "Подлежащее — Республика Казахстан, составное именное сказуемое — государство." },
+            { id: 141, q: "В каком наречии пропущена буква А?", o: ["влев…", "вправ…", "сначал…", "задолг…", "назл…"], a: 2, e: "Приставка с- требует суффикса -а: сначала (влево, вправо, задолго, назло — с -о)." },
+            { id: 142, q: "Выберите прилагательное в превосходной степени сравнения: Важнейшими мусульманскими праздниками считаются Рамазан, Ураза-айт и, пожалуй, наиболее значимый в исламе праздник – Курбан-айт.", o: ["важнейшими", "значимый", "пожалуй", "мусульманский", "считаются"], a: 0, e: "Важнейшими — простая превосходная степень с суффиксом -ейш-." },
+            { id: 143, q: "Укажите однородные члены предложения: Важнейшими мусульманскими праздниками считаются Рамазан, Ураза-айт и Курбан-айт.", o: ["важнейшими мусульманскими", "праздниками считаются", "Рамазан, Ураза-айт, Курбан-айт", "мусульманскими праздниками", "важнейшими праздниками"], a: 2, e: "Однородные подлежащие: Рамазан, Ураза-айт и Курбан-айт." },
+            { id: 144, q: "Найдите наречие и укажите его разряд: Рождество ежегодно празднуется 7 января.", o: ["Рождество (наречие образа и способа действия)", "ежегодно (наречие меры и степени качества)", "7 января (наречие времени)", "празднуется (наречие цели)", "ежегодно (наречие времени)"], a: 4, e: "Празднуется (как часто? когда?) ежегодно — наречие времени." },
+            { id: 145, q: "Найдите глагол первого спряжения:", o: ["лечить", "выбирать", "терпеть", "дышать", "клеить"], a: 1, e: "Выбирать (на -ать) — I спряжение. Лечить, клеить (на -ить), терпеть, дышать (исключения) — II спряжение." },
+            { id: 146, q: "Выберите правильный вариант: Казахстан – единственное … Средней Азии, где ислам и христианство считаются равноправными.", o: ["положение", "город", "государство", "местность", "страна"], a: 2, e: "Прилагательное «единственное» стоит в среднем роде, значит существительное должно быть ср.р. — государство." },
+            { id: 147, q: "Найдите грамматическую основу предложения: В веселых конкурсах и играх принимают участие представители всех национальностей.", o: ["в веселых конкурсах", "представители всех национальностей принимают участие", "в конкурсах и играх", "принимают", "представители всех национальностей"], a: 1, e: "Подлежащее — представители всех национальностей (или представители), сказуемое — принимают участие." },
+            { id: 148, q: "Название какого города с казахского языка переводится «Синяя гора», т.е. «вся в зелени»:", o: ["Темиртау", "Семей", "Кокшетау", "Алматы", "Актау"], a: 2, e: "Кокшетау (Көкшетау) в переводе с казахского означает «Синяя (синеватая) гора»." },
+            { id: 149, q: "Найдите правильный вариант:", o: ["лутче", "лучше", "лудше", "лучьше", "лутше"], a: 1, e: "Орфографическая норма: пишется «лучше» (без мягкого знака после ч)." },
+            { id: 150, q: "Что означает слово СУВЕРЕННЫЙ?", o: ["независимый", "большой", "памятный", "народный", "религиозный"], a: 0, e: "Суверенный — обладающий верховной властью и независимостью (независимый)." },
+
+            // --- БӨЛІМ 4: 151 - 200 ---
+            { id: 151, q: "Выберите правильный вариант: … земля – край песен и легенд.", o: ["Кокшетау", "Кокшетауские", "Кокшетауских", "Кокшетауская", "Кокшетаускими"], a: 3, e: "Земля (ж.р., ед.ч., И.п.) — Кокшетауская." },
+            { id: 152, q: "Определите падеж выделенных слов: Кочевали здесь в давние времена КАЗАХИ, облюбовали эти ГОРЫ, поставили ЮРТЫ.", o: ["И.п., И.п., И.п.", "В.п., Д.п., Р.п.", "В.п., В.п., И.п.", "И.п., Р.п., В.п.", "И.п., В.п., В.п."], a: 4, e: "Кочевали (кто? И.п.) казахи; облюбовали (что? В.п.) горы; поставили (что? В.п.) юрты." },
+            { id: 153, q: "Выберите правильный вариант: Высится в городе Кокшетау памятник Шокану Уалиханову – выдающемуся … ученому, просветителю.", o: ["монгольскому", "русскому", "киргизскому", "казахскому", "турецкому"], a: 3, e: "Шокан Уалиханов — выдающийся казахский учёный и просветитель." },
+            { id: 154, q: "Окжетпес, Спящий богатырь, Сфинкс. Эти слова являются:", o: ["нарицательными существительными", "именами собственными", "глаголами", "одушевленными существительными", "наречиями"], a: 1, e: "Это названия конкретных скал и природных объектов — имена собственные." },
+            { id: 155, q: "Кочевали ЗДЕСЬ в давние времена казахи. Выделенное слово является:", o: ["прилагательным", "местоимением", "существительным", "местоименным наречием", "глаголом"], a: 3, e: "«Здесь» указывает на место, не называя его — местоименное наречие." },
+            { id: 156, q: "А тот утес назвали Окжетпес, что в переводе с казахского означает:", o: ["«Стрела не долетит»", "«Нас не догонят»", "«Пуля не долетит»", "«Орел не долетит»", "«Птица не долетит»"], a: 0, e: "Оқжетпес: «оқ» — стрела, «жетпес» — не долетит." },
+            { id: 157, q: "Укажите синоним к выделенному слову: Следуя обычаю, необходимо большую часть мяса скота, принесенного в жертву, раздать МАЛОИМУЩИМ.", o: ["известным", "умным", "бедным", "богатым", "старым"], a: 2, e: "Малоимущие — люди с низким достатком, бедные." },
+            { id: 158, q: "Кто автор этих строк: «Перед человечеством сегодня стоят три глобальные задачи: это защита мира, защита духовности и защита природы. Все они – главные условия нашего дальнейшего существования».", o: ["К. Сатпаев", "К. Токаев", "Н.Назарбаев", "Ы. Алтынсарин", "Абай"], a: 2, e: "Цитата из выступлений Первого Президента РК Н.А. Назарбаева." },
+            { id: 159, q: "Определите разряд наречий ИДЕАЛЬНО, ГАРМОНИЧНО, БЕРЕЖНО:", o: ["причины", "цели", "времени", "образа действия", "места"], a: 3, e: "Отвечают на вопрос «как? каким образом?» — наречия образа действия." },
+            { id: 160, q: "Поставьте знак препинания в конце предложения: Стоит задуматься, а что же мы делаем в ответ", o: [",", ".", "?", "!", ":"], a: 2, e: "Предложение содержит прямой вопрос («а что же мы делаем в ответ?»), ставится вопросительный знак." },
+            { id: 161, q: "Выберите правильный вариант: Природа постоянно заботится о … .", o: ["человечество", "человечестве", "человечеству", "человечества", "человечеством"], a: 1, e: "Заботится (о ком? о чём? П.п.) о человечестве." },
+            { id: 162, q: "Аллах разбросал щедрой рукой изумрудные луга, покрытые цветами, ключи со студеной водой и весело журчащие ручьи. Какое слово в предложении означает «зеленые»?", o: ["изумрудные", "журчащие", "весело", "щедрой", "студеной"], a: 0, e: "Изумрудные — ярко-зелёного цвета (цвета изумруда)." },
+            { id: 163, q: "Определите вид глаголов ПЕРЕВОДИТСЯ, ГОВОРЯТ, ИМЕЮТ, ЗАНИМАЛИСЬ:", o: ["определенный вид", "совершенный вид", "неопределенный вид", "разноспрягаемые", "несовершенный вид"], a: 4, e: "Что делает? Что делают? Что делали? — все глаголы несовершенного вида." },
+            { id: 164, q: "Определите вид глаголов РАСКИНУЛСЯ, СТАЛА, СЫГРАЛО, ПРОСЛАВИЛИ:", o: ["несовершенный вид", "неопределенный вид", "определенный вид", "разноспрягаемые", "совершенный вид"], a: 4, e: "Что сделал? Что сделала? Что сделало? Что сделали? — все глаголы совершенного вида." },
+            { id: 165, q: "Где родился, там и пригодился. Что это?", o: ["поговорка", "высказывание", "песнь", "легенда", "цитата"], a: 0, e: "Это известная русская народная пословица / поговорка." },
+            { id: 166, q: "Если вглядеться в природу, то, что нас окружает, создано ИДЕАЛЬНО И ГАРМОНИЧНО. Выделенные слова являются:", o: ["прилагательными", "существительными", "наречиями", "местоимениями", "глаголами"], a: 2, e: "Создано (как?) идеально и гармонично — наречия." },
+            { id: 167, q: "Укажите спряжение глагола ЗАБОТИТСЯ:", o: ["разноспрягаемый глагол", "III спряжение", "II спряжение", "глагол не спрягается", "I спряжение"], a: 2, e: "Инфинитив «заботиться» оканчивается на -ить — II спряжение." },
+            { id: 168, q: "МЫ живем в идеальных и благодатных природных условиях, и заботится об этом матушка-природа. Выделенное слово является:", o: ["местоимением 1 лица множественного числа", "местоимением 1 лица единственного числа", "существительным множественного числа", "местоимением 2 лица множественного числа", "существительным единственного числа"], a: 0, e: "Мы — личное местоимение 1-го лица множественного числа." },
+            { id: 169, q: "Выберите правильную форму родительного падежа единственного числа данных существительных БЕЗРАБОТИЦА, НАСЕЛЕНИЕ, ПРОЦЕСС:", o: ["безработицей, населением, процессом", "о безработице, о населении, о процессе", "безработицу, население, процесс", "безработицы, населения, процесса", "безработице, населению, процессу"], a: 3, e: "Нет (кого? чего? Р.п.) безработицы, населения, процесса." },
+            { id: 170, q: "Найдите предложение с однородными членами.", o: ["Недаром географы называют здешние пейзажи «Казахской Швейцарией».", "Кокшетау расположен в северной части Казахстана.", "Город Кокшетау – симфония из старинных монументов, скверов, музеев, театров.", "История этого города уходит вглубь веков.", "В 1824 году на месте будущего Кокшетау появилась казачья станица Кокчетав."], a: 2, e: "Однородные дополнения: из монументов, скверов, музеев, театров." },
+            { id: 171, q: "Какие вопросы не являются падежными?", o: ["Кому? Чему?", "Куда? Откуда?", "Кого? Чего?", "Кем? Чем?", "Кто? Что?"], a: 1, e: "«Куда? Откуда?» — это смысловые вопросы обстоятельства места, а не падежные вопросы." },
+            { id: 172, q: "Закончите предложение: «Предлоги от, для, из, без употребляются только в …»", o: ["предложном падеже", "творительном падеже", "родительном падеже", "дательном падеже", "именительном падеже"], a: 2, e: "Предлоги от, для, из, без всегда требуют Родительного падежа." },
+            { id: 173, q: "Закончите предложение: «Подлежащее может быть только в форме …»", o: ["винительного падежа", "именительного падежа", "дательного падежа", "предложного падежа", "творительного падежа"], a: 1, e: "Подлежащее всегда стоит в форме Именительного падежа (кто? что?)." },
+            { id: 174, q: "В каком варианте существительное употреблено в творительном падеже?", o: ["вижу лес", "идет по тропинке", "доволен оценкой", "несу книгу", "рад встрече"], a: 2, e: "Доволен (кем? чем?) оценкой — Творительный падеж." },
+            { id: 175, q: "Найдите имя существительное в родительном падеже:", o: ["книг", "о школе", "полотенце", "красотой", "ножами"], a: 0, e: "Много (чего?) книг — Родительный падеж множественного числа." },
+            { id: 176, q: "Поставьте существительные в скобках в родительный падеж: До этого … (место), добираться двое … (сутки).", o: ["местом, сутками", "месте, сутках", "места, сутками", "места, суток", "месту, суток"], a: 3, e: "До этого (чего?) места; двое (чего?) суток." },
+            { id: 177, q: "Какое окончание имеют существительные мужского и среднего рода единственного числа в дательном падеже?", o: ["-а, -я", "-у, -ю", "-ами, -ями", "-о, -е", "-ом, -ем"], a: 1, e: "В Дательном падеже (кому? чему?) 2-е склонение имеет окончания -у, -ю (столу, коню, окну, морю)." },
+            { id: 178, q: "С каким падежом употребляются предлоги К, ПО, БЛАГОДАРЯ?", o: ["родительным падежом", "творительным падежом", "предложным падежом", "дательным падежом", "винительным падежом"], a: 3, e: "К другу, по улице, благодаря совету — Дательный падеж." },
+            { id: 179, q: "Выберите правильный вариант: Он увидел … .", o: ["товарищам", "товарищами", "о товарищах", "товарищей", "товарищу"], a: 3, e: "Увидел (кого? В.п. мн.ч.) товарищей." },
+            { id: 180, q: "Выберите правильный вариант: Дом стоит около … .", o: ["полю", "поля", "о полях", "поле", "полями"], a: 1, e: "Предлог «около» требует Родительного падежа (около чего?): около поля." },
+            { id: 181, q: "Выберите правильный вариант: Он положил … .", o: ["книг на столе", "о книге на столе", "книгу на стол", "книга на столе", "книгу со стола"], a: 2, e: "Положил (что? куда? В.п.) книгу на стол." },
+            { id: 182, q: "Выберите правильный вариант: Раз … месяц он получает письма.", o: ["через", "на", "за", "в", "про"], a: 3, e: "Периодичность выражается конструкцией «раз в + В.п.»: раз в месяц." },
+            { id: 183, q: "Выберите правильный вариант: Они довольны … .", o: ["в жизни", "жизнью", "к жизни", "жизням", "жизнь"], a: 1, e: "Довольны (кем? чем? Т.п.) жизнью." },
+            { id: 184, q: "Выберите правильный вариант: За … виднеется река.", o: ["о горах", "горой", "горы", "гору", "горе"], a: 1, e: "Предлог «за» в значении места (где?) требует Творительного падежа: за горой." },
+            { id: 185, q: "Выберите правильный вариант: Он делал заметки на … тетради.", o: ["полями", "полях", "полей", "поля", "полям"], a: 1, e: "Делал заметки (где? на чём? П.п.) на полях тетради." },
+            { id: 186, q: "Выберите правильный вариант: Студенты приехали … середине сентября.", o: ["на", "с", "перед", "в", "при"], a: 3, e: "Приехали (когда? в чём? П.п.) в середине сентября." },
+            { id: 187, q: "Выберите правильный вариант: Декан рассказал … курсах русского языка.", o: ["перед", "у", "о", "при", "с"], a: 2, e: "Рассказал (о чём? П.п.) о курсах." },
+            { id: 188, q: "Определите род, число и падеж имен прилагательных ПОЛЯРНОЙ, МЕХОВОЙ: В своей полярной меховой одежде он выглядел весьма живописно.", o: ["ж.р., ед.ч., в.п", "ср.р., ед.ч., п.п", "мн.ч, п.п", "ж.р., ед.ч., д.п", "ж.р, ед.ч, п.п"], a: 4, e: "В одежде (ж.р., ед.ч., Предложный падеж: в чём?) полярной, меховой." },
+            { id: 189, q: "Найдите имя прилагательное в сравнительной степени:", o: ["силен", "сильнее", "сильные", "сильный", "сильно"], a: 1, e: "Сильнее — простая сравнительная степень прилагательного «сильный»." },
+            { id: 190, q: "Выберите правильный вариант: Это упражнение … , чем нам сначала показалось.", o: ["трудная", "трудное", "трудно", "труднее", "трудный"], a: 3, e: "Сравнительный союз «чем» требует сравнительной степени: труднее." },
+            { id: 191, q: "Выберите правильный вариант: Эта книга … .", o: ["интереснейший", "интересно", "интересное", "интереснее", "интересен"], a: 3, e: "Книга (ж.р.) — форма «интереснее» не изменяется по родам и подходит к существительному любого рода." },
+            { id: 192, q: "Выберите правильный вариант: Черешня – … ягода.", o: ["ранний", "ранняя", "рано", "ранее", "раньше"], a: 1, e: "Ягода (ж.р., И.п.) — ранняя." },
+            { id: 193, q: "Выберите правильный вариант: Они говорили с … журналистом, написавшим эту статью в газете.", o: ["о самом", "самом", "самому", "самого", "самим"], a: 4, e: "Предлог «с» требует Творительного падежа (с кем?): с самим журналистом." },
+            { id: 194, q: "Выберите правильный вариант: Они могут сделать это … .", o: ["сами", "о самом", "самим", "самих", "самому"], a: 0, e: "Они (И.п. мн.ч.) могут сделать это (кто?) сами." },
+            { id: 195, q: "Выберите правильный вариант: Президент обратился ко … гражданам страны.", o: ["всю", "все", "всем", "во всем", "всех"], a: 2, e: "Обратился (к кому? Д.п. мн.ч.) ко всем гражданам." },
+            { id: 196, q: "Выберите правильный вариант: Она спрашивала … о результатах экзамена.", o: ["каждому", "каждого", "каждым", "каждый", "о каждом"], a: 1, e: "Спрашивала (кого? В.п.) каждого." },
+            { id: 197, q: "Выберите правильный вариант: В … многоэтажном доме есть лифт.", o: ["любым", "любых", "любого", "любом", "любой"], a: 3, e: "В доме (П.п., м.р. — в каком?) в любом." },
+            { id: 198, q: "Найдите глагол совершенного вида:", o: ["работал", "шел", "прошел", "делал", "отвечал"], a: 2, e: "Прошёл (что сделал?) — совершенный вид (остальные — что делал?)." },
+            { id: 199, q: "В каком предложении есть глагол несовершенного вида?", o: ["Она приготовила доклад за две недели.", "Сегодня занятия начнутся на час позже.", "За день я прочитал почти весь роман.", "Весь день я читал этот роман.", "За год он напечатал почти всю диссертацию"], a: 3, e: "«Читал» (что делал?) — глагол несовершенного вида." },
+            { id: 200, q: "Найдите глагол несовершенного вида:", o: ["приоткрыть", "сохранить", "вернуть", "писать", "сообщить"], a: 3, e: "Писать (что делать?) — несовершенный вид." },
+
+            // --- БӨЛІМ 5: 201 - 236 ---
+            { id: 201, q: "Укажите предложение, в котором есть глагол совершенного вида:", o: ["Обычно ребенок одевается довольно быстро.", "Семья часто отдыхает вместе.", "Этот фильм я увидела впервые.", "Я видела много зарубежных фильмов.", "Целый год аспирант печатал диссертацию."], a: 2, e: "Увидела (что сделала?) — совершенный вид." },
+            { id: 202, q: "Найдите глагол несовершенного вида:", o: ["встретить", "войти", "приблизить", "добиться", "заниматься"], a: 4, e: "Заниматься (что делать?) — несовершенный вид." },
+            { id: 203, q: "Выберите правильный вариант: Студенты успешно сдали экзамены, … много занимались.", o: ["если", "пока", "когда", "потому что", "хотя"], a: 3, e: "Придаточное причины (почему сдали?) вводится союзом «потому что»." },
+            { id: 204, q: "Выберите правильный вариант: … он просыпается, родители готовят для него завтрак.", o: ["Когда", "Что", "Потому что", "Так как", "С тем что"], a: 0, e: "Придаточное времени: Когда он просыпается..." },
+            { id: 205, q: "Выберите правильный вариант: … у меня было много свободного времени, я бы давно закончил работу.", o: ["Потому что", "Поэтому", "Если бы", "Благодаря", "Так что"], a: 2, e: "Условное придаточное с частицей «бы»: Если бы у меня было..." },
+            { id: 206, q: "Выберите правильный вариант: В лесу он громко крикнул, … друг услышал его.", o: ["из-за того что", "благодаря", "чтобы", "если", "потому что"], a: 2, e: "Придаточное цели (зачем крикнул?) вводится союзом «чтобы»." },
+            { id: 207, q: "Выберите правильный вариант: Коллеги расставили столы так, … было удобно экзаменующимся.", o: ["потому что", "чтобы", "из-за того что", "если бы", "благодаря"], a: 1, e: "Придаточное цели: расставили так, чтобы было удобно..." },
+            { id: 208, q: "Выберите правильный вариант: Сестра надеялась, … брат отдохнет.", o: ["потому что", "благодаря", "если бы", "из-за того что", "что"], a: 4, e: "Изъяснительное придаточное (надеялась на что?): что брат отдохнёт." },
+            { id: 209, q: "Укажите падеж существительного ФАНТАЗИЮ:", o: ["родительный падеж", "предложный падеж", "винительный падеж", "именительный падеж", "творительный падеж"], a: 2, e: "Вижу (кого? что?) фантазию — Винительный падеж." },
+            { id: 210, q: "Укажите падеж существительного (НЕТ) ПЛОЩАДИ:", o: ["творительный падеж", "винительный падеж", "родительный падеж", "именительный падеж", "предложный падеж"], a: 2, e: "Нет (кого? чего?) площади — Родительный падеж." },
+            { id: 211, q: "Укажите падеж существительного МЕГАПОЛИСОМ:", o: ["родительный падеж", "творительный падеж", "винительный падеж", "предложный падеж", "именительный падеж"], a: 1, e: "Кем? Чем? — мегаполисом (Творительный падеж)." },
+            { id: 212, q: "Укажите падеж существительного ЗДАНИЮ:", o: ["родительный падеж", "именительный падеж", "винительный падеж", "дательный падеж", "предложный падеж"], a: 3, e: "Кому? Чему? — зданию (Дательный падеж)." },
+            { id: 213, q: "Укажите падеж существительного НАСАЖДЕНИЕМ:", o: ["винительный падеж", "творительный падеж", "предложный падеж", "родительный падеж", "дательный падеж"], a: 1, e: "Кем? Чем? — насаждением (Творительный падеж)." },
+            { id: 214, q: "Какое окончание будет у существительного ФАНТАЗИЯ в винительном падеже?", o: ["-а", "-ей", "-й", "-ю", "-и"], a: 3, e: "Винительный падеж (вижу что?): фантази-ю (окончание -ю)." },
+            { id: 215, q: "Какое окончание будет у существительного ФАНТАЗИЯ в творительном падеже?", o: ["-ю", "-а", "-ей", "-и", "-й"], a: 2, e: "Творительный падеж (чем?): фантази-ей (окончание -ей)." },
+            { id: 216, q: "Какое окончание будет у существительного ФАНТАЗИЯ в предложном падеже?", o: ["-ей", "-ю", "-а", "-й", "-и"], a: 4, e: "Существительные на -ия в Предложном падеже имеют окончание -и: о фантази-и." },
+            { id: 217, q: "Какое окончание будет у словосочетания БОЛЬШАЯ ПЛОЩАДЬ в предложном падеже?", o: ["-ой -ю", "-ую", "-ие -и", "-ой -и", "-ая"], a: 3, e: "О больш-ой площад-и (3-е склонение в П.п. имеет окончание -и)." },
+            { id: 218, q: "Какое окончание будет у словосочетания ОГРОМНЫЙ МЕГАПОЛИС в творительном падеже?", o: ["-ый -с", "-ым -ом", "-го -а", "-ом -е", "-ые -ы"], a: 1, e: "Огромн-ым мегаполис-ом." },
+            { id: 219, q: "Какое окончание будет у словосочетания ЗЕЛЕНОЕ НАСАЖДЕНИЕ в творительном падеже?", o: ["-го -я", "-ое -е", "-ым -ем", "-ом -и", "-ые -я"], a: 2, e: "Зелён-ым насаждени-ем." },
+            { id: 220, q: "Какое окончание будет у словосочетания АДМИНИСТРАТИВНОЕ ЗДАНИЕ в родительном падеже?", o: ["-ые -я", "-ым -ем", "-ое -е", "-ого -я", "-ом -и"], a: 3, e: "Нет административн-ого здани-я." },
+            { id: 221, q: "Выберите правильный вариант: Как р…зультат – намече…ые пр…нципиальные моменты, которые становятся неот…емлемой частью любого совреме…ого проекта гор…да будущего.", o: ["е, н, и, ь, н, о", "е, нн, и, ъ, нн, о", "е, н, и, ъ, нн, о", "е, нн, и, ь, нн, о", "е, нн, и, ъ, н, о"], a: 1, e: "рЕзультат, намечеННые (прич. с приставкой), прИнципиальные, неотЪемлемой (Ъ после приставки на согласную перед Е), совремеННого, горОда." },
+            { id: 222, q: "Выберите правильный вариант: Это з…бота об экологи… и простоте передвижения, эк…номия пр…странства и стремление к в…ртикальной застройке.", o: ["о, и, о, а, е", "а, и, о, о, е", "о, е, а, о, е", "а, е, о, а, и", "а, е, о, о, и"], a: 1, e: "зАбота, об экологиИ (на -ия в П.п.), экОномия, прОстранства, вЕртикальной." },
+            { id: 223, q: "Укажите строку, в которой все глаголы совершенного вида:", o: ["писать, читает, видишь, свистеть, запеть.", "танцевал, рисуют, работал, учится.", "умывается, борются, купались, здороваюсь.", "списать, увидел, выпишу, прочитаешь, нарисуют.", "говорил, списывать, отдыхаешь, поет."], a: 3, e: "Списать (что сделать?), увидел (что сделал?), выпишу, прочитаешь, нарисуют (что сделают?) — все совершенного вида." },
+            { id: 224, q: "Укажите ряд с именами существительными в дательном падеже:", o: ["солнцу, дедушке, ночи", "книгу, лету, папа", "парта, партой, парту", "сумки, солнца, дороги", "дочери, матерью, об отце"], a: 0, e: "Кому? Чему? — солнцу (2 скл.), дедушке (1 скл.), ночи (3 скл.)." },
+            { id: 225, q: "Укажите ряд с именами существительными в родительном падеже:", o: ["парта, партой, парту", "сумки, солнца, дороги", "дочери, матерью, об отце", "книгу, лету, папа", "солнцу, дедушке, ночи"], a: 1, e: "Нет (кого? чего?) сумки, солнца, дороги." },
+            { id: 226, q: "Укажите ряд с именами существительными в винительном падеже:", o: ["солнцу, дедушке, ночи", "папу, дочь, гения", "дочери, матерью, об отце", "сумки, солнца, дороги", "книгу, лету, папа"], a: 1, e: "Вижу (кого? что?) папу, дочь, гения." },
+            { id: 227, q: "Укажите ряд с глаголами совершенного вида:", o: ["читаю, считаю", "пою, гадаю", "отвечаю, лечу", "пишу, рисую", "напишу, отправлю"], a: 4, e: "Напишу, отправлю (что сделаю?) — совершенный вид." },
+            { id: 228, q: "Укажите ряд с глаголами несовершенного вида.", o: ["спою, разгадаю", "прочитаю, посчитаю", "напишу, отправлю", "сыграю, отыграюсь", "пишу, рисую"], a: 4, e: "Пишу, рисую (что делаю?) — несовершенный вид." },
+            { id: 229, q: "Укажите ряд с глаголами совершенного вида:", o: ["ненавидит, красит", "танцую, отгадывает", "отвечаю, лечу", "отмечу, ответит", "вижу, дышу"], a: 3, e: "Отмечу (что сделаю?), ответит (что сделает?) — совершенный вид." },
+            { id: 230, q: "Укажите ряд с глаголами несовершенного вида:", o: ["вышлю, отгадаю", "передам, отнесу", "позвоню, напечатаю", "ем, ест", "сфотографирует, распечатает"], a: 3, e: "Ем (что делаю?), ест (что делает?) — несовершенный вид." },
+            { id: 231, q: "Найдите глагол в предложении и определите его вид: Необходимо отметить неравномерность загрузки транспортных путей.", o: ["совершенный вид", "несовершенный вид", "все ответы верны", "нет правильного ответа", "не имеет вида"], a: 0, e: "Отметить (что сделать?) — глагол совершенного вида." },
+            { id: 232, q: "Найдите глаголы и определите вид: В частности, граждане имеют право отчуждать, передавать наследникам и т.д.", o: ["совершенный вид, совершенный вид, совершенный вид", "совершенный вид, несовершенный вид, совершенный вид", "несовершенный вид, несовершенный вид, несовершенный вид", "совершенный вид, несовершенный вид, несовершенный вид", "несовершенный вид, несовершенный вид, совершенный вид"], a: 2, e: "Имеют (что делают?), отчуждать (что делать?), передавать (что делать?) — все три глагола несовершенного вида." },
+            { id: 233, q: "Найдите глаголы и определите вид: Неразвитость дорог местного значения сдерживает трудовую мобильность граждан, а также определяет доступность населению жизненно важных услуг.", o: ["совершенный вид, совершенный вид", "нет правильного ответа", "несовершенный вид, несовершенный вид", "несовершенный вид, совершенный вид", "совершенный вид, несовершенный вид"], a: 2, e: "Сдерживает (что делает?) и определяет (что делает?) — оба глагола несовершенного вида." },
+            { id: 234, q: "Найдите глагол и определите вид: На нынешнем этапе решения жилищной проблемы наметились как положительные, так и отрицательные тенденции.", o: ["несовершенный вид", "совершенный вид", "нет правильного ответа", "все ответы верны", "не имеет вида"], a: 1, e: "Наметились (что сделали?) — глагол совершенного вида." },
+            { id: 235, q: "Определите вид глагола МНОЖИТСЯ:", o: ["не имеет вида", "нет правильного ответа", "несовершенный вид", "совершенный вид", "все ответы верны"], a: 2, e: "Множится (что делает?) — глагол несовершенного вида." },
+            { id: 236, q: "Определите падеж выделенного слова: В процессе развития человеческой ЦИВИЛИЗАЦИИ города становились средой жизнедеятельности всё возрастающего числа людей.", o: ["винительный падеж", "родительный падеж", "творительный падеж", "именительный падеж", "предложный падеж"], a: 1, e: "Развития (чего?) человеческой цивилизации — Родительный падеж." }
+        ];
+
+        // ============================================================================
+        // БАҒДАРЛАМА КҮЙІ (STATE) ЖӘНЕ LOCALSTORAGE
+        // ============================================================================
+        let state = {
+            mode: 'study', // 'study' | 'exam'
+            shuffleOptions: true,
+            soundEnabled: true,
+            darkMode: false,
+            masteredIds: [], // Дұрыс жауап берілген сұрақтардың ID-лері
+            mistakeIds: [],  // Қате жауап берілген сұрақтардың ID-лері
+            sectionScores: {} // { 1: 45, 2: 38, ... }
+        };
+
+        let currentQuiz = {
+            title: '',
+            type: '', // 'section' | 'random' | 'mistakes'
+            sectionNum: null,
+            questions: [], // Ағымдағы тест сұрақтары (араластырылған нұсқаларымен)
+            currentIndex: 0,
+            userAnswers: {}, // { index: selectedOptionIndex }
+            timerInterval: null,
+            secondsLeft: 3000 // 50 минут
+        };
+
+        // Дыбыстық синтезатор (Tone.js)
+        let synth = null;
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -10;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["A3", "Eb3"], "8n", now);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("C6", "32n", now);
+                } else if (type === 'finish') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        // LocalStorage-дан деректерді жүктеу
+        function loadState() {
+            const saved = localStorage.getItem('ru_test_app_v1');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } catch (e) {}
+            }
+            applyTheme();
+            updateHeaderToggles();
+        }
+
+        function saveState() {
+            localStorage.setItem('ru_test_app_v1', JSON.stringify(state));
+        }
+
+        // ============================================================================
+        // UI БАСҚАРУ ФУНКЦИЯЛАРЫ
+        // ============================================================================
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (state.darkMode) {
+                html.classList.add('dark');
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                html.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            saveState();
+            applyTheme();
+            playSound('click');
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateHeaderToggles();
+            if (state.soundEnabled) playSound('click');
+        }
+
+        function toggleShuffle() {
+            state.shuffleOptions = !state.shuffleOptions;
+            saveState();
+            updateHeaderToggles();
+            playSound('click');
+        }
+
+        function updateHeaderToggles() {
+            const soundIcon = document.getElementById('soundIcon');
+            soundIcon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+            
+            const shuffleText = document.getElementById('shuffleStatusText');
+            shuffleText.textContent = state.shuffleOptions ? 'Араластыру: ҚОСУЛЫ' : 'Араластыру: ӨШІРУЛІ';
+            lucide.createIcons();
+        }
+
+        function selectMode(mode) {
+            state.mode = mode;
+            saveState();
+            playSound('click');
+
+            const studyBtn = document.getElementById('modeStudyBtn');
+            const examBtn = document.getElementById('modeExamBtn');
+            const examIconBox = document.getElementById('examModeIconBox');
+
+            if (mode === 'study') {
+                studyBtn.className = "p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20 text-left transition flex items-start gap-4";
+                examBtn.className = "p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition flex items-start gap-4";
+                examIconBox.className = "p-3 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0";
+            } else {
+                examBtn.className = "p-4 rounded-2xl border-2 border-indigo-600 b
